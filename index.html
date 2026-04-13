@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+  <title>🎬 Embaralhador</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    :root {
+      --bg: #0f0f13;
+      --surface: #1a1a24;
+      --surface2: #22222f;
+      --accent: #7c3aed;
+      --accent2: #a855f7;
+      --gold: #f59e0b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --danger: #ef4444;
+      --success: #10b981;
+      --whatsapp: #25d366;
+      --watched: #0f766e;
+      --radius: 14px;
+    }
+
+    html { font-size: 16px; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      padding: 0 0 80px 0;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    /* HEADER */
+    header {
+      background: var(--surface);
+      padding: 20px 16px 14px;
+      text-align: center;
+      border-bottom: 1px solid #2a2a3d;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    header h1 {
+      font-size: 1.35rem;
+      background: linear-gradient(135deg, var(--accent2), var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    header p { color: var(--muted); font-size: 0.78rem; margin-top: 3px; }
+
+    /* BOTTOM NAV */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      border-top: 1px solid #2a2a3d;
+      display: flex;
+      z-index: 60;
+    }
+
+    .nav-btn {
+      flex: 1;
+      padding: 10px 4px 8px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 0.65rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      transition: color 0.2s;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .nav-btn .nav-icon { font-size: 1.3rem; }
+    .nav-btn.active { color: var(--accent2); }
+
+    /* PAGES */
+    .page { display: none; padding: 16px; }
+    .page.active { display: block; }
+
+    /* CARDS */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 18px;
+      border: 1px solid #2a2a3d;
+      margin-bottom: 14px;
+    }
+
+    .card h2 {
+      font-size: 1rem;
+      margin-bottom: 16px;
+      color: var(--accent2);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+      margin-top: 13px;
+    }
+
+    label:first-of-type { margin-top: 0; }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      background: var(--surface2);
+      border: 1px solid #2e2e45;
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+      font-family: inherit;
+      transition: border-color 0.2s;
+      -webkit-appearance: none;
+    }
+
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2394a3b8' d='M6 8L1 3h10z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
+    select option { background: var(--surface2); }
+    textarea { resize: vertical; min-height: 72px; }
+
+    /* BOTÕES */
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 20px;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 12px;
+      transition: all 0.18s;
+      min-height: 50px;
+    }
+
+    .btn:active { transform: scale(0.97); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #d97706, var(--gold));
+      color: #1a1a24;
+      font-size: 1.1rem;
+    }
+
+    .btn-whatsapp {
+      background: var(--whatsapp);
+      color: #fff;
+      font-size: 1rem;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid #2e2e45;
+      color: var(--muted);
+    }
+
+    .btn-danger {
+      background: transparent;
+      border: 1px solid var(--danger);
+      color: var(--danger);
+    }
+
+    /* STATS */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .stat-pill {
+      background: var(--surface2);
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .stat-num { font-size: 1.4rem; font-weight: 700; color: var(--gold); }
+    .stat-label { font-size: 0.68rem; color: var(--muted); margin-top: 2px; }
+
+    /* CHIPS */
+    .chips-scroll {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .chips-scroll::-webkit-scrollbar { display: none; }
+
+    .chip {
+      padding: 7px 14px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid #2e2e45;
+      background: transparent;
+      color: var(--muted);
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+
+    .chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* SEARCH */
+    .search-wrap { position: relative; margin-bottom: 12px; }
+    .search-wrap input { padding-left: 38px; }
+    .search-icon {
+      position: absolute;
+      left: 12px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 1rem;
+      pointer-events: none;
+    }
+
+    /* ITEM CARDS */
+    .item-card {
+      background: var(--surface2);
+      border-radius: 12px;
+      padding: 13px 14px;
+      border: 1px solid transparent;
+      margin-bottom: 8px;
+      transition: border-color 0.2s;
+    }
+
+    .item-card.watched-card {
+      opacity: 0.55;
+      border-left: 3px solid var(--success);
+    }
+
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .item-info { flex: 1; min-width: 0; }
+
+    .item-name {
+      font-weight: 700;
+      font-size: 0.97rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .item-name.watched-name {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .item-tags {
+      display: flex;
+      gap: 5px;
+      margin-top: 5px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-weight: 600;
+    }
+
+    .tag-filme { background: #1e3a5f; color: #60a5fa; }
+    .tag-serie { background: #1f3a2a; color: #4ade80; }
+    .tag-cat { background: #2d2540; color: var(--accent2); }
+    .tag-where { background: #2d2020; color: #f87171; }
+    .tag-watched { background: #0d3330; color: #2dd4bf; }
+    .tag-friend { background: #1c2d20; color: #86efac; }
+
+    .item-note { font-size: 0.75rem; color: var(--gold); margin-top: 4px; }
+    .item-comment { font-size: 0.75rem; color: var(--muted); font-style: italic; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* AÇÕES DO CARD — botões grandes para mobile */
+    .item-actions {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      background: var(--surface);
+      border: none;
+      cursor: pointer;
+      font-size: 1rem;
+      width: 38px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      transition: all 0.18s;
+      color: var(--muted);
+    }
+
+    .icon-btn:active { transform: scale(0.9); }
+    .icon-btn.active-watch { color: var(--success); background: #0d3330; }
+    .icon-btn.active-star { color: var(--gold); background: #2a200a; }
+
+    /* SORTEIO */
+    .result-box {
+      background: var(--surface2);
+      border-radius: var(--radius);
+      padding: 22px;
+      text-align: center;
+      border: 2px solid transparent;
+      min-height: 130px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: border-color 0.3s;
+      margin-bottom: 12px;
+    }
+
+    .result-box.has-result { border-color: var(--gold); animation: glow 0.5s ease; }
+
+    @keyframes glow {
+      0% { box-shadow: none; }
+      50% { box-shadow: 0 0 30px rgba(245,158,11,0.4); }
+      100% { box-shadow: 0 0 10px rgba(245,158,11,0.12); }
+    }
+
+    .result-title { font-size: 1.5rem; font-weight: 800; color: var(--gold); line-height: 1.2; }
+    .result-placeholder { color: var(--muted); font-size: 0.9rem; }
+
+    .result-meta {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 4px;
+    }
+
+    .result-meta span {
+      background: var(--surface);
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+    }
+
+    .result-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      width: 100%;
+    }
+
+    .result-actions button {
+      flex: 1;
+      padding: 10px 8px;
+      border-radius: 10px;
+      border: none;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .result-actions button:active { transform: scale(0.95); }
+
+    /* INDICADOS / WHATSAPP */
+    .friend-section .friend-row {
+      background: var(--surface2);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
+      border: 1px solid #2a2a3d;
+    }
+
+    .friend-row-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .friend-name-display {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .friend-items-list { margin-bottom: 10px; }
+
+    .friend-item-line {
+      font-size: 0.82rem;
+      color: var(--muted);
+      padding: 4px 0;
+      border-bottom: 1px solid #2a2a3d;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .friend-item-line:last-child { border-bottom: none; }
+
+    .friend-phone-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .friend-phone-row input {
+      flex: 1;
+      margin-top: 0;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+    }
+
+    .btn-wpp-send {
+      background: var(--whatsapp);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.18s;
+      min-height: 46px;
+    }
+
+    .btn-wpp-send:active { transform: scale(0.95); }
+
+    /* MODAL */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      z-index: 200;
+      display: flex;
+      align-items: flex-end;
+      padding: 0;
+    }
+
+    .modal-overlay.hidden { display: none; }
+
+    .modal {
+      background: var(--surface);
+      border-radius: 20px 20px 0 0;
+      padding: 24px 20px 34px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      position: relative;
+      border-top: 1px solid #2a2a3d;
+    }
+
+    .modal-handle {
+      width: 40px; height: 4px;
+      background: #2e2e45;
+      border-radius: 2px;
+      margin: 0 auto 18px;
+    }
+
+    .modal h3 {
+      font-size: 1.1rem;
+      margin-bottom: 4px;
+      color: var(--accent2);
+    }
+
+    .modal-title-label {
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--gold);
+      margin-bottom: 18px;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 18px; right: 18px;
+      background: var(--surface2);
+      border: none;
+      color: var(--muted);
+      font-size: 1.1rem;
+      cursor: pointer;
+      padding: 6px 10px;
+      border-radius: 8px;
+    }
+
+    /* ESTRELAS */
+    .stars-picker {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin: 14px 0 6px;
+    }
+
+    .sp-star {
+      font-size: 2.2rem;
+      cursor: pointer;
+      transition: transform 0.15s;
+      filter: grayscale(1);
+      opacity: 0.35;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .sp-star.lit { filter: none; opacity: 1; }
+    .sp-star:active { transform: scale(1.3); }
+
+    .star-label-txt { text-align: center; font-size: 0.88rem; color: var(--muted); min-height: 20px; margin-bottom: 6px; }
+
+    /* AMIGOS no modal */
+    .friend-chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 8px 0;
+      min-height: 34px;
+    }
+
+    .f-chip {
+      background: #1c2d20;
+      color: #86efac;
+      border: 1px solid #2d4a35;
+      border-radius: 20px;
+      padding: 5px 12px;
+      font-size: 0.82rem;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .f-chip button {
+      background: none;
+      border: none;
+      color: #86efac;
+      cursor: pointer;
+      font-size: 0.9rem;
+      padding: 0;
+      line-height: 1;
+    }
+
+    .add-friend-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .add-friend-row input { flex: 1; margin-top: 0; font-size: 0.95rem; padding: 11px 12px; }
+
+    .add-friend-row button {
+      padding: 11px 16px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .modal-btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .modal-btn-row button {
+      flex: 1;
+      padding: 14px;
+      border-radius: 12px;
+      border: none;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .modal-btn-row button:active { transform: scale(0.97); }
+
+    .modal-btn-save { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; }
+    .modal-btn-cancel { background: var(--surface2); color: var(--muted); border: 1px solid #2e2e45 !important; }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      bottom: 86px;
+      left: 50%; transform: translateX(-50%) translateY(10px);
+      background: var(--success);
+      color: #fff;
+      padding: 12px 22px;
+      border-radius: 30px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      opacity: 0;
+      transition: all 0.3s;
+      pointer-events: none;
+      z-index: 999;
+      white-space: nowrap;
+      max-width: 90%;
+      text-align: center;
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.error { background: var(--danger); }
+
+    /* EMPTY */
+    .empty-msg {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 36px 0;
+    }
+
+    .count-badge {
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-weight: 700;
+      margin-left: 4px;
+    }
+
+    .section-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 10px;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🎬 Embaralhador</h1>
+  <p>Filmes & Séries para assistir</p>
+</header>
+
+<!-- PÁGINAS -->
+
+<!-- 1. ADICIONAR -->
+<div class="page active" id="page-add">
+  <div class="card">
+    <h2>➕ Adicionar Título</h2>
+
+    <label>Nome do Filme / Série</label>
+    <input type="text" id="inp-nome" placeholder="Ex: Interestelar" autocomplete="off" />
+
+    <label>Tipo</label>
+    <select id="inp-tipo">
+      <option value="Filme">🎬 Filme</option>
+      <option value="Série">📺 Série</option>
+    </select>
+
+    <label>Gênero</label>
+    <select id="inp-categoria">
+      <option value="">— Selecione —</option>
+      <option>Ação</option><option>Aventura</option><option>Animação</option>
+      <option>Comédia</option><option>Drama</option><option>Documentário</option>
+      <option>Fantasia</option><option>Ficção Científica</option>
+      <option>Horror / Terror</option><option>Romance</option>
+      <option>Suspense / Thriller</option><option>Crime</option>
+      <option>Mistério</option><option>Biografia</option><option>Musical</option>
+    </select>
+
+    <label>Gênero personalizado (opcional)</label>
+    <input type="text" id="inp-cat-custom" placeholder="Ou escreva um gênero..." />
+
+    <label>Onde assistir</label>
+    <select id="inp-onde">
+      <option value="">— Selecione —</option>
+      <option>Netflix</option><option>Prime Video</option><option>Disney+</option>
+      <option>Max</option><option>Globoplay</option><option>Apple TV+</option>
+      <option>Paramount+</option><option>Crunchyroll</option><option>Mubi</option>
+      <option>Star+</option><option>YouTube</option><option>Aluguel / Compra</option>
+      <option>Outro</option>
+    </select>
+
+    <label>Plataforma personalizada (opcional)</label>
+    <input type="text" id="inp-onde-custom" placeholder="Ou escreva a plataforma..." />
+
+    <button class="btn btn-primary" onclick="adicionarItem()">➕ Adicionar à Lista</button>
+    <button class="btn btn-outline" onclick="limparForm()">🗑️ Limpar Campos</button>
+  </div>
+</div>
+
+<!-- 2. LISTA -->
+<div class="page" id="page-lista">
+  <div id="stats-row" class="stats-row"></div>
+
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="search" placeholder="Buscar título..." oninput="renderLista()" />
+  </div>
+
+  <div class="chips-scroll" id="chips-list">
+    <button class="chip active" onclick="setChip(this,'todos')">Todos</button>
+    <button class="chip" onclick="setChip(this,'Filme')">🎬 Filmes</button>
+    <button class="chip" onclick="setChip(this,'Série')">📺 Séries</button>
+    <button class="chip" onclick="setChip(this,'nao-assistido')">🕐 Ver depois</button>
+    <button class="chip" onclick="setChip(this,'assistido')">✅ Assistidos</button>
+    <button class="chip" onclick="setChip(this,'indicado')">👥 Indicados</button>
+  </div>
+
+  <div id="lista"></div>
+
+  <button class="btn btn-danger" onclick="limparLista()" style="margin-top:8px">🗑️ Limpar Toda a Lista</button>
+</div>
+
+<!-- 3. SORTEAR -->
+<div class="page" id="page-sortear">
+  <div class="card">
+    <h2>🎲 Filtros do Sorteio</h2>
+
+    <label>Tipo</label>
+    <select id="filtro-tipo">
+      <option value="todos">🎬📺 Todos</option>
+      <option value="Filme">🎬 Filmes</option>
+      <option value="Série">📺 Séries</option>
+    </select>
+
+    <label>Gênero</label>
+    <select id="filtro-cat"><option value="todos">Todos os gêneros</option></select>
+
+    <label>Plataforma</label>
+    <select id="filtro-onde"><option value="todos">Todas as plataformas</option></select>
+
+    <label>Status</label>
+    <select id="filtro-status">
+      <option value="nao-assistido">Não assistidos</option>
+      <option value="todos">Todos</option>
+      <option value="assistido">Assistidos</option>
+    </select>
+  </div>
+
+  <div id="result-box" class="result-box">
+    <div class="result-placeholder">✨ Toque em Sortear!</div>
+  </div>
+
+  <button class="btn btn-gold" onclick="sortear()">🎲 Sortear!</button>
+  <button class="btn btn-outline" onclick="sortearAnimado()" style="margin-top:8px">🌀 Sortear com Suspense</button>
+  <p id="count-eligible" style="text-align:center;color:var(--muted);font-size:0.8rem;margin-top:10px;"></p>
+</div>
+
+<!-- 4. INDICADOS / WHATSAPP -->
+<div class="page" id="page-indicados">
+  <div class="card" style="margin-bottom:14px">
+    <h2>👥 Indicações por Amigo</h2>
+    <p style="font-size:0.82rem;color:var(--muted);margin-bottom:0">Adicione o número e envie direto pelo WhatsApp</p>
+  </div>
+
+  <div class="friend-section" id="friend-section">
+    <div class="empty-msg">Nenhuma indicação ainda.<br>Abra um título na lista e indique para um amigo ⭐</div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" onclick="navTo('page-add', this)">
+    <span class="nav-icon">➕</span>Adicionar
+  </button>
+  <button class="nav-btn" onclick="navTo('page-lista', this)">
+    <span class="nav-icon">📋</span>Lista
+  </button>
+  <button class="nav-btn" onclick="navTo('page-sortear', this)">
+    <span class="nav-icon">🎲</span>Sortear
+  </button>
+  <button class="nav-btn" onclick="navTo('page-indicados', this)">
+    <span class="nav-icon">💬</span>WhatsApp
+  </button>
+</nav>
+
+<!-- MODAL AVALIAÇÃO -->
+<div class="modal-overlay hidden" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="fecharModal()">✕</button>
+    <h3>⭐ Avaliar & Indicar</h3>
+    <div class="modal-title-label" id="modal-nome"></div>
+
+    <div class="section-title">Sua nota</div>
+    <div class="stars-picker" id="stars-picker">
+      <span class="sp-star" data-v="1" onclick="setStar(1)">⭐</span>
+      <span class="sp-star" data-v="2" onclick="setStar(2)">⭐</span>
+      <span class="sp-star" data-v="3" onclick="setStar(3)">⭐</span>
+      <span class="sp-star" data-v="4" onclick="setStar(4)">⭐</span>
+      <span class="sp-star" data-v="5" onclick="setStar(5)">⭐</span>
+    </div>
+    <div class="star-label-txt" id="star-label"></div>
+
+    <div class="section-title" style="margin-top:14px">Comentário (opcional)</div>
+    <textarea id="modal-comentario" placeholder="O que você achou?"></textarea>
+
+    <div class="section-title" style="margin-top:14px">Indicar para amigos</div>
+    <div class="friend-chips-wrap" id="friend-chips"></div>
+    <div class="add-friend-row">
+      <input type="text" id="friend-input" placeholder="Nome do amigo..." onkeydown="if(event.key==='Enter') adicionarAmigo()" />
+      <button onclick="adicionarAmigo()">+ Add</button>
+    </div>
+
+    <div class="modal-btn-row">
+      <button class="modal-btn-save" onclick="salvarAvaliacao()">💾 Salvar</button>
+      <button class="modal-btn-cancel" onclick="fecharModal()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  let lista = JSON.parse(localStorage.getItem('emb_v3') || '[]');
+  let chipAtivo = 'todos';
+  let modalId = null;
+  let modalStars = 0;
+  let modalAmigos = [];
+
+  // Salva número do telefone de cada amigo localmente
+  let telefones = JSON.parse(localStorage.getItem('emb_telefones') || '{}');
+
+  const starLabels = ['','Horrível 😬','Fraco 😕','Ok 😐','Bom 😊','Incrível! 🤩'];
+
+  function salvar() {
+    localStorage.setItem('emb_v3', JSON.stringify(lista));
+  }
+
+  function salvarTelefones() {
+    localStorage.setItem('emb_telefones', JSON.stringify(telefones));
+  }
+
+  function showToast(msg, tipo='ok') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast show' + (tipo==='error' ? ' error' : '');
+    setTimeout(() => t.className='toast', 2600);
+  }
+
+  /* NAV */
+  function navTo(pageId, btn) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(pageId).classList.add('active');
+    btn.classList.add('active');
+    if (pageId === 'page-indicados') renderIndicados();
+    if (pageId === 'page-sortear') atualizarContadorSorteio();
+  }
+
+  /* FORM */
+  function adicionarItem() {
+    const nome = document.getElementById('inp-nome').value.trim();
+    const tipo = document.getElementById('inp-tipo').value;
+    const catSel = document.getElementById('inp-categoria').value;
+    const catCus = document.getElementById('inp-cat-custom').value.trim();
+    const ondeSel = document.getElementById('inp-onde').value;
+    const ondeCus = document.getElementById('inp-onde-custom').value.trim();
+    const categoria = catCus || catSel;
+    const onde = ondeCus || ondeSel;
+
+    if (!nome) { showToast('⚠️ Informe o nome', 'error'); return; }
+    if (!categoria) { showToast('⚠️ Informe o gênero', 'error'); return; }
+    if (!onde) { showToast('⚠️ Informe onde assistir', 'error'); return; }
+
+    if (lista.find(i => i.nome.toLowerCase() === nome.toLowerCase())) {
+      showToast(`⚠️ "${nome}" já está na lista!`, 'error'); return;
+    }
+
+    lista.push({ id: Date.now(), nome, tipo, categoria, onde, assistido: false, nota: 0, comentario: '', amigos: [] });
+    salvar();
+    renderLista();
+    atualizarFiltrosSorteio();
+    limparForm();
+    showToast(`✅ "${nome}" adicionado!`);
+  }
+
+  function limparForm() {
+    ['inp-nome','inp-cat-custom','inp-onde-custom'].forEach(id => document.getElementById(id).value='');
+    document.getElementById('inp-tipo').value='Filme';
+    document.getElementById('inp-categoria').value='';
+    document.getElementById('inp-onde').value='';
+  }
+
+  function removerItem(id) {
+    lista = lista.filter(i => i.id !== id);
+    salvar(); renderLista(); atualizarFiltrosSorteio();
+  }
+
+  function toggleAssistido(id) {
+    const item = lista.find(i => i.id === id);
+    if (!item) return;
+    item.assistido = !item.assistido;
+    salvar(); renderLista(); atualizarFiltrosSorteio();
+    showToast(item.assistido ? `✅ "${item.nome}" marcado como assistido!` : `↩️ Desmarcado`);
+  }
+
+  function limparLista() {
+    if (!lista.length) return;
+    if (!confirm('Apagar toda a lista?')) return;
+    lista = []; salvar(); renderLista(); atualizarFiltrosSorteio();
+    document.getElementById('result-box').innerHTML = '<div class="result-placeholder">✨ Toque em Sortear!</div>';
+    document.getElementById('result-box').className = 'result-box';
+  }
+
+  function setChip(el, valor) {
+    document.querySelectorAll('#chips-list .chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    chipAtivo = valor;
+    renderLista();
+  }
+
+  /* RENDER LISTA */
+  function renderLista() {
+    const busca = document.getElementById('search').value.toLowerCase();
+    const el = document.getElementById('lista');
+    document.getElementById('stats-row').innerHTML = renderStats();
+
+    let filtrados = lista.filter(i => {
+      if (chipAtivo==='Filme' && i.tipo!=='Filme') return false;
+      if (chipAtivo==='Série' && i.tipo!=='Série') return false;
+      if (chipAtivo==='assistido' && !i.assistido) return false;
+      if (chipAtivo==='nao-assistido' && i.assistido) return false;
+      if (chipAtivo==='indicado' && (!i.amigos||!i.amigos.length)) return false;
+      if (busca && !i.nome.toLowerCase().includes(busca) &&
+          !i.categoria.toLowerCase().includes(busca) &&
+          !i.onde.toLowerCase().includes(busca)) return false;
+      return true;
+    });
+
+    if (!filtrados.length) {
+      el.innerHTML = `<div class="empty-msg">${lista.length===0?'📭 Nenhum título ainda':'🔍 Sem resultados'}</div>`;
+      return;
+    }
+
+    el.innerHTML = filtrados.map(i => {
+      const estrelas = i.nota ? '⭐'.repeat(i.nota) : '';
+      const amigosTag = i.amigos&&i.amigos.length ? `<span class="tag tag-friend">👥 ${i.amigos.join(', ')}</span>` : '';
+      const wtag = i.assistido ? `<span class="tag tag-watched">✅ Assistido</span>` : '';
+      return `
+        <div class="item-card ${i.assistido?'watched-card':''}">
+          <div class="item-top">
+            <div class="item-info">
+              <div class="item-name ${i.assistido?'watched-name':''}">${i.nome}</div>
+              <div class="item-tags">
+                <span class="tag tag-${i.tipo==='Filme'?'filme':'serie'}">${i.tipo==='Filme'?'🎬':'📺'} ${i.tipo}</span>
+                <span class="tag tag-cat">${i.categoria}</span>
+                <span class="tag tag-where">▶️ ${i.onde}</span>
+                ${wtag}${amigosTag}
+              </div>
+              ${i.nota ? `<div class="item-note">${estrelas} ${starLabels[i.nota]}</div>` : ''}
+              ${i.comentario ? `<div class="item-comment">💬 ${i.comentario}</div>` : ''}
+            </div>
+            <div class="item-actions">
+              <button class="icon-btn ${i.assistido?'active-watch':''}" onclick="toggleAssistido(${i.id})" title="Assistido">${i.assistido?'✅':'👁️'}</button>
+              <button class="icon-btn ${i.nota?'active-star':''}" onclick="abrirModal(${i.id})" title="Avaliar">⭐</button>
+              <button class="icon-btn" onclick="removerItem(${i.id})" style="color:var(--danger)" title="Remover">✕</button>
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function renderStats() {
+    const total = lista.length;
+    const ass = lista.filter(i=>i.assistido).length;
+    const av = lista.filter(i=>i.nota>0);
+    const media = av.length ? (av.reduce((s,i)=>s+i.nota,0)/av.length).toFixed(1) : '—';
+    const ind = lista.filter(i=>i.amigos&&i.amigos.length).length;
+    return `
+      <div class="stat-pill"><div class="stat-num">${total-ass}</div><div class="stat-label">A ver</div></div>
+      <div class="stat-pill"><div class="stat-num">${ass}</div><div class="stat-label">Vistos</div></div>
+      <div class="stat-pill"><div class="stat-num">${media} ⭐</div><div class="stat-label">Média</div></div>`;
+  }
+
+  /* MODAL */
+  function abrirModal(id) {
+    const item = lista.find(i=>i.id===id);
+    if (!item) return;
+    modalId = id;
+    modalStars = item.nota||0;
+    modalAmigos = [...(item.amigos||[])];
+    document.getElementById('modal-nome').textContent = item.nome;
+    document.getElementById('modal-comentario').value = item.comentario||'';
+    document.getElementById('friend-input').value = '';
+    renderModalStars();
+    renderFriendChips();
+    document.getElementById('modal-overlay').classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function fecharModal() {
+    document.getElementById('modal-overlay').classList.add('hidden');
+    document.body.style.overflow = '';
+    modalId = null;
+  }
+
+  function setStar(v) { modalStars=v; renderModalStars(); }
+
+  function renderModalStars() {
+    document.querySelectorAll('.sp-star').forEach(s => {
+      s.classList.toggle('lit', parseInt(s.dataset.v) <= modalStars);
+    });
+    document.getElementById('star-label').textContent = starLabels[modalStars]||'';
+  }
+
+  function adicionarAmigo() {
+    const inp = document.getElementById('friend-input');
+    const nome = inp.value.trim();
+    if (!nome) return;
+    if (modalAmigos.includes(nome)) { showToast('Amigo já adicionado','error'); return; }
+    modalAmigos.push(nome);
+    inp.value='';
+    renderFriendChips();
+  }
+
+  function removerAmigo(nome) {
+    modalAmigos = modalAmigos.filter(a=>a!==nome);
+    renderFriendChips();
+  }
+
+  function renderFriendChips() {
+    document.getElementById('friend-chips').innerHTML = modalAmigos.map(a =>
+      `<div class="f-chip">${a} <button onclick="removerAmigo('${a.replace(/'/g,"\\'")}')">✕</button></div>`
+    ).join('');
+  }
+
+  function salvarAvaliacao() {
+    const item = lista.find(i=>i.id===modalId);
+    if (!item) return;
+    item.nota = modalStars;
+    item.comentario = document.getElementById('modal-comentario').value.trim();
+    item.amigos = [...modalAmigos];
+    salvar(); renderLista(); fecharModal();
+    showToast(`💾 Avaliação salva!`);
+  }
+
+  /* INDICADOS — página WhatsApp */
+  function renderIndicados() {
+    const sec = document.getElementById('friend-section');
+    const indicados = lista.filter(i=>i.amigos&&i.amigos.length);
+
+    if (!indicados.length) {
+      sec.innerHTML = `<div class="empty-msg">Nenhuma indicação ainda.<br>Abra um título na lista e indique para um amigo ⭐</div>`;
+      return;
+    }
+
+    // agrupa por amigo
+    const porAmigo = {};
+    indicados.forEach(item => {
+      item.amigos.forEach(amigo => {
+        if (!porAmigo[amigo]) porAmigo[amigo] = [];
+        porAmigo[amigo].push(item);
+      });
+    });
+
+    sec.innerHTML = Object.entries(porAmigo).map(([amigo, itens]) => {
+      const tel = telefones[amigo] || '';
+      const itemLines = itens.map(i =>
+        `<div class="friend-item-line">
+          <span>${i.tipo==='Filme'?'🎬':'📺'}</span>
+          <span style="flex:1;font-weight:600;color:var(--text)">${i.nome}</span>
+          <span style="color:var(--muted);font-size:0.75rem">${i.onde}</span>
+          ${i.nota ? `<span style="color:var(--gold);font-size:0.75rem">${'⭐'.repeat(i.nota)}</span>` : ''}
+        </div>`
+      ).join('');
+
+      return `
+        <div class="friend-row">
+          <div class="friend-row-header">
+            <div class="friend-name-display">👤 ${amigo} <span class="count-badge">${itens.length}</span></div>
+          </div>
+          <div class="friend-items-list">${itemLines}</div>
+          <div class="friend-phone-row">
+            <input type="tel" inputmode="numeric"
+              placeholder="55 11 9xxxx-xxxx"
+              value="${tel}"
+              id="tel-${sanitizeId(amigo)}"
+              onchange="salvarTelefone('${amigo.replace(/'/g,"\\'")}', this.value)"
+              onblur="salvarTelefone('${amigo.replace(/'/g,"\\'")}', this.value)"
+            />
+            <button class="btn-wpp-send" onclick="enviarWhatsApp('${amigo.replace(/'/g,"\\'")}')">
+              <span>📲</span> Enviar
+            </button>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function sanitizeId(str) {
+    return str.replace(/[^a-zA-Z0-9]/g,'_');
+  }
+
+  function salvarTelefone(amigo, valor) {
+    const num = valor.replace(/\D/g,'');
+    telefones[amigo] = num;
+    salvarTelefones();
+  }
+
+  function enviarWhatsApp(amigo) {
+    const tel = (telefones[amigo]||'').replace(/\D/g,'');
+    if (!tel || tel.length < 10) {
+      showToast('⚠️ Adicione o número com DDD (ex: 5511999999999)', 'error');
+      document.getElementById('tel-'+sanitizeId(amigo)).focus();
+      return;
+    }
+
+    const itens = lista.filter(i=>i.amigos&&i.amigos.includes(amigo));
+    if (!itens.length) { showToast('Sem indicações para este amigo','error'); return; }
+
+    let msg = `🎬 *Oi ${amigo}!* Separei algumas indicações pra você:\n\n`;
+    itens.forEach((i, idx) => {
+      msg += `*${idx+1}. ${i.nome}*\n`;
+      msg += `${i.tipo==='Filme'?'🎬 Filme':'📺 Série'} • ${i.categoria} • ▶️ ${i.onde}\n`;
+      if (i.nota) msg += `${'⭐'.repeat(i.nota)} ${starLabels[i.nota]}\n`;
+      if (i.comentario) msg += `💬 _"${i.comentario}"_\n`;
+      msg += '\n';
+    });
+    msg += '🍿 Bora assistir!';
+
+    const numero = tel.startsWith('55') ? tel : '55' + tel;
+    const url = `https://wa.me/${numero}?text=${encodeURIComponent(msg)}`;
+    window.open(url, '_blank');
+  }
+
+  /* SORTEIO */
+  function atualizarFiltrosSorteio() {
+    const cats = [...new Set(lista.map(i=>i.categoria))].sort();
+    const plats = [...new Set(lista.map(i=>i.onde))].sort();
+    const selCat = document.getElementById('filtro-cat');
+    const selOnde = document.getElementById('filtro-onde');
+    const cv = selCat.value, ov = selOnde.value;
+    selCat.innerHTML = '<option value="todos">Todos os gêneros</option>' + cats.map(c=>`<option>${c}</option>`).join('');
+    selOnde.innerHTML = '<option value="todos">Todas as plataformas</option>' + plats.map(p=>`<option>${p}</option>`).join('');
+    if ([...selCat.options].some(o=>o.value===cv)) selCat.value=cv;
+    if ([...selOnde.options].some(o=>o.value===ov)) selOnde.value=ov;
+    atualizarContadorSorteio();
+  }
+
+  function getElegiveis() {
+    const tipo = document.getElementById('filtro-tipo').value;
+    const cat = document.getElementById('filtro-cat').value;
+    const onde = document.getElementById('filtro-onde').value;
+    const status = document.getElementById('filtro-status').value;
+    return lista.filter(i => {
+      if (tipo!=='todos' && i.tipo!==tipo) return false;
+      if (cat!=='todos' && i.categoria!==cat) return false;
+      if (onde!=='todos' && i.onde!==onde) return false;
+      if (status==='nao-assistido' && i.assistido) return false;
+      if (status==='assistido' && !i.assistido) return false;
+      return true;
+    });
+  }
+
+  function atualizarContadorSorteio() {
+    const n = getElegiveis().length;
+    document.getElementById('count-eligible').textContent =
+      n > 0 ? `${n} título${n>1?'s':''} elegível${n>1?'is':''}` : 'Nenhum título nos filtros selecionados';
+  }
+
+  ['filtro-tipo','filtro-cat','filtro-onde','filtro-status'].forEach(id => {
+    document.getElementById(id)?.addEventListener('change', atualizarContadorSorteio);
+  });
+
+  function exibirResultado(item) {
+    const box = document.getElementById('result-box');
+    const estrelas = item.nota ? '⭐'.repeat(item.nota) : 'Sem nota';
+    box.className = 'result-box has-result';
+    box.innerHTML = `
+      <div style="font-size:0.78rem;color:var(--muted)">🎉 Você vai assistir...</div>
+      <div class="result-title">${item.nome}</div>
+      <div class="result-meta">
+        <span>${item.tipo==='Filme'?'🎬':'📺'} ${item.tipo}</span>
+        <span>🎭 ${item.categoria}</span>
+        <span>▶️ ${item.onde}</span>
+        <span>${estrelas}</span>
+      </div>
+      <div class="result-actions">
+        <button style="background:var(--watched);color:#fff"
+          onclick="toggleAssistido(${item.id}); const i=lista.find(x=>x.id===${item.id}); if(i) exibirResultado(i)">
+          ${item.assistido?'↩️ Desmarcar':'✅ Assistido'}
+        </button>
+        <button style="background:var(--accent);color:#fff" onclick="abrirModal(${item.id})">⭐ Avaliar</button>
+      </div>`;
+  }
+
+  function sortear() {
+    const el = getElegiveis();
+    if (!el.length) { showToast('⚠️ Nenhum título com esses filtros','error'); return; }
+    exibirResultado(el[Math.floor(Math.random()*el.length)]);
+  }
+
+  function sortearAnimado() {
+    const el = getElegiveis();
+    if (!el.length) { showToast('⚠️ Nenhum título com esses filtros','error'); return; }
+    const box = document.getElementById('result-box');
+    box.className = 'result-box';
+    let t=0, total=22+Math.floor(Math.random()*12);
+    const iv = setInterval(()=>{
+      const tmp = el[Math.floor(Math.random()*el.length)];
+      box.innerHTML = `<div class="result-title" style="opacity:.55">${tmp.nome}</div><div style="color:var(--muted);font-size:0.8rem">🌀 sorteando...</div>`;
+      if(++t>=total) { clearInterval(iv); setTimeout(()=>exibirResultado(el[Math.floor(Math.random()*el.length)]),80); }
+    },80);
+  }
+
+  renderLista();
+  atualizarFiltrosSorteio();
+</script>
+</body>
+</html>
